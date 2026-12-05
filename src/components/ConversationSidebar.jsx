@@ -3,6 +3,7 @@ import {
   PanelLeftClose,
   Sparkles,
   SquarePen,
+  UserPlus,
   X,
 } from 'lucide-react';
 
@@ -15,6 +16,7 @@ export default function ConversationSidebar({
   onCloseMobile,
   onNewChat,
   onSelectConversation,
+  onFinishVisit,
 }) {
   return (
     <>
@@ -104,6 +106,19 @@ export default function ConversationSidebar({
             </ul>
           )}
         </div>
+
+        {onFinishVisit && (
+          <div className="nlx-sidebar-footer">
+            <button
+              type="button"
+              className="nlx-finish-visit-btn"
+              onClick={onFinishVisit}
+            >
+              <UserPlus size={15} strokeWidth={2} aria-hidden="true" />
+              <span>Finish Visit / New Visitor</span>
+            </button>
+          </div>
+        )}
       </aside>
     </>
   );

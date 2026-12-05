@@ -6,10 +6,15 @@ import {
   loadVisitorSession,
   clearVisitorSession,
 } from './utils/visitorSession.js';
+import {
+  cleanupLegacySharedConversations,
+  saveActiveConversationId,
+} from './utils/conversationStore.js';
 import './App.css';
 
 function getInitialView() {
   if (typeof window !== 'undefined') {
+    cleanupLegacySharedConversations();
     const restored = loadVisitorSession();
     if (restored) {
       return {
@@ -44,6 +49,7 @@ export default function App() {
 
   const handleRegistrationSuccess = ({ visitorName, registrationId }) => {
     saveVisitorSession({ registrationId, visitorName });
+    saveActiveConversationId(registrationId, null);
 
     if (typeof window !== 'undefined' && window.location.pathname !== '/chat') {
       window.history.pushState({ page: 'home' }, '', '/chat');
@@ -73,6 +79,7 @@ export default function App() {
   if (view.page === 'home') {
     return (
       <HomeScreen
+        key={view.registrationId || 'guest'}
         visitorName={view.visitorName}
         registrationId={view.registrationId}
         onExit={handleExitSession}

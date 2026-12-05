@@ -189,6 +189,35 @@
   white-space: nowrap;
 }
 
+.nlx-sidebar-footer {
+  padding: 10px 12px 14px;
+  border-top: 1px solid #263643;
+}
+
+.nlx-finish-visit-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid #354C5E;
+  border-radius: 10px;
+  background-color: transparent;
+  color: #D7E5EE;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.nlx-finish-visit-btn:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: #4D6C84;
+  color: #FFFFFF;
+}
+
 .nlx-header-left {
   display: flex;
   align-items: center;

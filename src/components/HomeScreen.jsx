@@ -45,13 +45,24 @@ export function resolveVisitorName(propName) {
   return DEFAULT_VISITOR_NAME;
 }
 
-export default function HomeScreen({ visitorName, onExit }) {
-  const displayName = resolveVisitorName(visitorName);
+export function resolveRegistrationId(propId) {
+  if (propId && String(propId).trim()) {
+    return String(propId).trim();
+  }
+  const session = loadVisitorSession();
+  return session?.registrationId || '';
+}
 
-  const [conversations, setConversations] = useState(() => loadConversations());
+export default function HomeScreen({ visitorName, registrationId, onExit }) {
+  const displayName = resolveVisitorName(visitorName);
+  const activeRegistrationId = resolveRegistrationId(registrationId);
+
+  const [conversations, setConversations] = useState(() =>
+    loadConversations(activeRegistrationId)
+  );
   const [activeConversationId, setActiveConversationId] = useState(() => {
-    const storedId = loadActiveConversationId();
-    const list = loadConversations();
+    const storedId = loadActiveConversationId(activeRegistrationId);
+    const list = loadConversations(activeRegistrationId);
     return storedId && list.some((c) => c.conversationId === storedId)
       ? storedId
       : null;
@@ -64,7 +75,7 @@ export default function HomeScreen({ visitorName, onExit }) {
     EXHIBITION_CATEGORIES[0].id
   );
   const [showSuggestions, setShowSuggestions] = useState(
-    () => !loadActiveConversationId()
+    () => !loadActiveConversationId(activeRegistrationId)
   );
   const [query, setQuery] = useState('');
   const [isResponding, setIsResponding] = useState(false);
@@ -100,28 +111,38 @@ export default function HomeScreen({ visitorName, onExit }) {
   const handleNewChat = useCallback(() => {
     if (isRespondingRef.current) return;
     setActiveConversationId(null);
-    saveActiveConversationId(null);
+    saveActiveConversationId(activeRegistrationId, null);
     setChatError('');
     setVoiceNotice(false);
     setQuery('');
     setShowSuggestions(true);
     setIsMobileSidebarOpen(false);
-  }, []);
+  }, [activeRegistrationId]);
 
-  const handleSelectConversation = useCallback((conversationId) => {
+  const handleSelectConversation = useCallback(
+    (conversationId) => {
+      if (isRespondingRef.current) return;
+      setActiveConversationId(conversationId);
+      saveActiveConversationId(activeRegistrationId, conversationId);
+      setChatError('');
+      setVoiceNotice(false);
+      setShowSuggestions(false);
+      setIsMobileSidebarOpen(false);
+    },
+    [activeRegistrationId]
+  );
+
+  const handleFinishVisit = useCallback(() => {
     if (isRespondingRef.current) return;
-    setActiveConversationId(conversationId);
-    saveActiveConversationId(conversationId);
-    setChatError('');
-    setVoiceNotice(false);
-    setShowSuggestions(false);
-    setIsMobileSidebarOpen(false);
-  }, []);
+    const confirmed = window.confirm(
+      'Finish this visit and switch to a new visitor registration?'
+    );
+    if (!confirmed) return;
 
-  const handleLogout = useCallback(() => {
-    saveActiveConversationId(null);
+    saveActiveConversationId(activeRegistrationId, null);
+    setIsMobileSidebarOpen(false);
     if (onExit) onExit();
-  }, [onExit]);
+  }, [activeRegistrationId, onExit]);
 
   const submitMessage = useCallback(
     async (rawText) => {
@@ -138,7 +159,7 @@ export default function HomeScreen({ visitorName, onExit }) {
       const targetConvId = activeConversationId || createConversationId();
       if (!activeConversationId) {
         setActiveConversationId(targetConvId);
-        saveActiveConversationId(targetConvId);
+        saveActiveConversationId(activeRegistrationId, targetConvId);
       }
 
       const previousHistory = activeConversation
@@ -149,6 +170,7 @@ export default function HomeScreen({ visitorName, onExit }) {
         : [];
 
       const updatedAfterUser = upsertConversationMessage({
+        registrationId: activeRegistrationId,
         conversations,
         conversationId: targetConvId,
         role: 'user',
@@ -171,6 +193,7 @@ export default function HomeScreen({ visitorName, onExit }) {
 
         setConversations((prev) =>
           upsertConversationMessage({
+            registrationId: activeRegistrationId,
             conversations: prev,
             conversationId: targetConvId,
             role: 'assistant',
@@ -188,7 +211,14 @@ export default function HomeScreen({ visitorName, onExit }) {
         setIsResponding(false);
       }
     },
-    [activeConversation, activeConversationId, conversations, displayName, isResponding]
+    [
+      activeConversation,
+      activeConversationId,
+      activeRegistrationId,
+      conversations,
+      displayName,
+      isResponding,
+    ]
   );
 
   const trimmedQuery = query.trim();
@@ -224,6 +254,7 @@ export default function HomeScreen({ visitorName, onExit }) {
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
         onNewChat={handleNewChat}
         onSelectConversation={handleSelectConversation}
+        onFinishVisit={handleFinishVisit}
       />
 
       <div className="nlx-shell nlx-workspace">
@@ -256,8 +287,8 @@ export default function HomeScreen({ visitorName, onExit }) {
             <button
               type="button"
               className="nlx-exit-btn"
-              onClick={handleLogout}
-              title="Log out"
+              onClick={handleFinishVisit}
+              title="Finish Visit / New Visitor"
             >
               <LogOut size={15} strokeWidth={2} aria-hidden="true" />
               <span>Log out</span>
