@@ -313,15 +313,15 @@
 .nlx-main {
   flex: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   width: 100%;
-  padding: 24px 0 32px;
+  padding: 16px 0 28px;
 }
 
 .nlx-hero {
   width: 100%;
-  max-width: 920px;
+  max-width: 1040px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -405,31 +405,35 @@
 
 .nlx-cat-pill {
   padding: 7px 12px;
-  border: 1.5px solid var(--color-border);
+  border: 1.5px solid #FF6347;
   border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.72);
+  background-color: rgba(255, 255, 255, 0.78);
   color: var(--color-heading);
   font-family: inherit;
   font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  box-shadow: 0 0 8px rgba(255, 99, 71, 0.35);
   transition:
     background-color 180ms ease,
     border-color 180ms ease,
+    box-shadow 180ms ease,
     color 180ms ease,
     transform 150ms ease;
 }
 
 .nlx-cat-pill:hover {
-  border-color: var(--color-primary);
+  border-color: #FF4D2E;
   background-color: #FFFFFF;
+  box-shadow: 0 0 13px rgba(255, 99, 71, 0.6);
 }
 
 .nlx-cat-pill.is-active {
   background-color: var(--color-primary);
-  border-color: var(--color-primary);
+  border-color: #FF6347;
   color: #FFFFFF;
+  box-shadow: 0 0 12px rgba(255, 99, 71, 0.55);
 }
 
 .nlx-cat-pill:focus-visible,
@@ -443,17 +447,17 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .nlx-q-chip {
-  padding: 9px 15px;
+  padding: 6px 12px;
   border: 1.5px solid var(--color-border);
   border-radius: 18px;
   background-color: #FFFFFF;
   color: var(--color-heading);
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 0.8rem;
   font-weight: 500;
   line-height: 1.35;
   cursor: pointer;

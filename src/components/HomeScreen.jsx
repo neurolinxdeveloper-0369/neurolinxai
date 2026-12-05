@@ -9,7 +9,6 @@ import {
   Menu,
   Mic,
   PanelLeftOpen,
-  Sparkles,
 } from 'lucide-react';
 import { loadVisitorSession } from '../utils/visitorSession.js';
 import { sendChatMessage } from '../utils/chatApi.js';
@@ -251,18 +250,6 @@ export default function HomeScreen({ visitorName, onExit }) {
                 <PanelLeftOpen size={19} strokeWidth={1.9} />
               </button>
             )}
-
-            <div
-              className={`nlx-brand${
-                isSidebarCollapsed ? '' : ' nlx-mobile-brand-only'
-              }`}
-              aria-label="Neurolinx AI"
-            >
-              <span className="nlx-brand-mark" aria-hidden="true">
-                <Sparkles size={18} strokeWidth={2} />
-              </span>
-              <span className="nlx-brand-text">NEUROLINX AI</span>
-            </div>
           </div>
 
           {onExit && (
@@ -280,16 +267,14 @@ export default function HomeScreen({ visitorName, onExit }) {
 
         <main className="nlx-main">
           <section className="nlx-hero" aria-labelledby="welcome-heading">
-            {messages.length === 0 && (
-              <div className="nlx-welcome-block">
-                <h1 id="welcome-heading" className="nlx-heading">
-                  Welcome to Neurolinx AI, {displayName}!
-                </h1>
-                <p className="nlx-subheading">
-                  What would you like to explore today?
-                </p>
-              </div>
-            )}
+            <div className="nlx-welcome-block">
+              <h1 id="welcome-heading" className="nlx-heading">
+                Welcome to Neurolinx AI, {displayName}!
+              </h1>
+              <p className="nlx-subheading">
+                What would you like to explore today?
+              </p>
+            </div>
 
             {messages.length > 0 && (
               <div className="nlx-toggle-row">
