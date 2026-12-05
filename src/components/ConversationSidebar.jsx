@@ -1,9 +1,9 @@
 import {
+  LogOut,
   MessageSquare,
   PanelLeftClose,
   Sparkles,
   SquarePen,
-  UserPlus,
   X,
 } from 'lucide-react';
 
@@ -113,9 +113,10 @@ export default function ConversationSidebar({
               type="button"
               className="nlx-finish-visit-btn"
               onClick={onFinishVisit}
+              title="Log out"
             >
-              <UserPlus size={15} strokeWidth={2} aria-hidden="true" />
-              <span>Finish Visit / New Visitor</span>
+              <LogOut size={15} strokeWidth={2} aria-hidden="true" />
+              <span>Log out</span>
             </button>
           </div>
         )}

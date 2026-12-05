@@ -5,7 +5,6 @@ import {
   ChevronDown,
   ChevronUp,
   Loader2,
-  LogOut,
   Menu,
   Mic,
   PanelLeftOpen,
@@ -296,18 +295,6 @@ export default function HomeScreen({ visitorName, registrationId, onExit }) {
               </button>
             )}
           </div>
-
-          {onExit && (
-            <button
-              type="button"
-              className="nlx-exit-btn"
-              onClick={handleFinishVisit}
-              title="Finish Visit / New Visitor"
-            >
-              <LogOut size={15} strokeWidth={2} aria-hidden="true" />
-              <span>Log out</span>
-            </button>
-          )}
         </header>
 
         <main className="nlx-main">
