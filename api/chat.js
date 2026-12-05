@@ -17,6 +17,17 @@ const KNOWLEDGE_FILES = [
 ];
 
 let cachedKnowledge = null;
+let cachedAiClient = null;
+let cachedAiApiKey = null;
+
+function getAiClient(apiKey) {
+  if (cachedAiClient && cachedAiApiKey === apiKey) {
+    return cachedAiClient;
+  }
+  cachedAiApiKey = apiKey;
+  cachedAiClient = new GoogleGenAI({ apiKey, httpOptions: { timeout: 12000 } });
+  return cachedAiClient;
+}
 
 function loadKnowledgeBase() {
   if (cachedKnowledge !== null) {
@@ -172,7 +183,7 @@ export default async function handler(req, res) {
   });
 
   try {
-    const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 12000 } });
+    const ai = getAiClient(apiKey);
     let response;
     try {
       response = await ai.models.generateContent({

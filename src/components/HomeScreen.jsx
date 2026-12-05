@@ -20,6 +20,7 @@ import {
   upsertConversationMessage,
 } from '../utils/conversationStore.js';
 import ConversationSidebar from './ConversationSidebar.jsx';
+import '../App.css';
 
 const DEFAULT_VISITOR_NAME = 'Aakash';
 

@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import RegistrationPage from './components/RegistrationPage.jsx';
-import HomeScreen from './components/HomeScreen.jsx';
 import {
   saveVisitorSession,
   loadVisitorSession,
@@ -10,7 +9,8 @@ import {
   cleanupLegacySharedConversations,
   saveActiveConversationId,
 } from './utils/conversationStore.js';
-import './App.css';
+
+const HomeScreen = lazy(() => import('./components/HomeScreen.jsx'));
 
 function getInitialView() {
   if (typeof window !== 'undefined') {
@@ -78,12 +78,14 @@ export default function App() {
 
   if (view.page === 'home') {
     return (
-      <HomeScreen
-        key={view.registrationId || 'guest'}
-        visitorName={view.visitorName}
-        registrationId={view.registrationId}
-        onExit={handleExitSession}
-      />
+      <Suspense fallback={<div className="nlx-shell" />}>
+        <HomeScreen
+          key={view.registrationId || 'guest'}
+          visitorName={view.visitorName}
+          registrationId={view.registrationId}
+          onExit={handleExitSession}
+        />
+      </Suspense>
     );
   }
 

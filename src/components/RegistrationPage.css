@@ -1,3 +1,46 @@
+.nlx-shell {
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 20px 32px;
+  background-color: var(--bg-main);
+}
+
+.nlx-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.nlx-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+}
+
+.nlx-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(23, 59, 82, 0.14);
+}
+
+.nlx-brand-text {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-heading);
+}
+
 .nlx-reg-main {
   flex: 1;
   display: flex;
@@ -189,6 +232,20 @@
 }
 
 @media (max-width: 480px) {
+  .nlx-shell {
+    padding: 16px 14px 24px;
+  }
+
+  .nlx-brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+
+  .nlx-brand-text {
+    font-size: 0.875rem;
+  }
+
   .nlx-reg-main {
     padding: 20px 0 28px;
   }
