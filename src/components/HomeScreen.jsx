@@ -24,6 +24,20 @@ import ConversationSidebar from './ConversationSidebar.jsx';
 
 const DEFAULT_VISITOR_NAME = 'Aakash';
 
+function renderFormattedMessage(text) {
+  const cleaned = String(text || '')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/`([^`]+)`/g, '$1');
+
+  const parts = cleaned.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, index) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return <strong key={index}>{part.slice(2, -2)}</strong>;
+    }
+    return part.replace(/\*\*/g, '');
+  });
+}
+
 export function resolveVisitorName(propName) {
   if (propName && propName.trim()) {
     return propName.trim();
@@ -384,7 +398,9 @@ export default function HomeScreen({ visitorName, registrationId, onExit }) {
                     key={msg.id}
                     className={`nlx-msg nlx-msg-${msg.role}`}
                   >
-                    <div className="nlx-msg-bubble">{msg.content}</div>
+                    <div className="nlx-msg-bubble">
+                    {renderFormattedMessage(msg.content)}
+                  </div>
                   </div>
                 ))}
 

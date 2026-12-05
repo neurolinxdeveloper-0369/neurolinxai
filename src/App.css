@@ -606,6 +606,7 @@
 .nlx-composer {
   width: 100%;
   max-width: 760px;
+  margin-top: 18px;
   display: flex;
   align-items: flex-end;
   gap: 10px;
