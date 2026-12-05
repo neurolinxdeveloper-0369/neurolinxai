@@ -1,0 +1,84 @@
+import { useState, useEffect } from 'react';
+import RegistrationPage from './components/RegistrationPage.jsx';
+import HomeScreen from './components/HomeScreen.jsx';
+import {
+  saveVisitorSession,
+  loadVisitorSession,
+  clearVisitorSession,
+} from './utils/visitorSession.js';
+import './App.css';
+
+function getInitialView() {
+  if (typeof window !== 'undefined') {
+    const restored = loadVisitorSession();
+    if (restored) {
+      return {
+        page: 'home',
+        visitorName: restored.visitorName,
+        registrationId: restored.registrationId,
+      };
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('view') === 'chat' || params.get('name')) {
+      return {
+        page: 'home',
+        visitorName: params.get('name') || '',
+        registrationId: '',
+      };
+    }
+  }
+  return { page: 'register', visitorName: '', registrationId: '' };
+}
+
+export default function App() {
+  const [view, setView] = useState(getInitialView);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setView(getInitialView());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const handleRegistrationSuccess = ({ visitorName, registrationId }) => {
+    saveVisitorSession({ registrationId, visitorName });
+
+    if (typeof window !== 'undefined' && window.location.pathname !== '/chat') {
+      window.history.pushState({ page: 'home' }, '', '/chat');
+    }
+
+    setView({
+      page: 'home',
+      visitorName,
+      registrationId,
+    });
+  };
+
+  const handleExitSession = () => {
+    clearVisitorSession();
+
+    if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+      window.history.pushState({ page: 'register' }, '', '/');
+    }
+
+    setView({
+      page: 'register',
+      visitorName: '',
+      registrationId: '',
+    });
+  };
+
+  if (view.page === 'home') {
+    return (
+      <HomeScreen
+        visitorName={view.visitorName}
+        registrationId={view.registrationId}
+        onExit={handleExitSession}
+      />
+    );
+  }
+
+  return <RegistrationPage onSuccess={handleRegistrationSuccess} />;
+}
