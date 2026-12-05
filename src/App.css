@@ -1,3 +1,232 @@
+﻿/* App layout with ChatGPT-style collapsible sidebar */
+.nlx-layout {
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  background-color: var(--bg-main);
+}
+
+.nlx-workspace {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Dark charcoal sidebar harmonious with Neurolinx branding */
+.nlx-sidebar {
+  width: 268px;
+  flex-shrink: 0;
+  height: 100dvh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: #18222B;
+  color: #E7F0F5;
+  border-right: 1px solid #263643;
+  transition: width 220ms ease, transform 220ms ease;
+  z-index: 30;
+  overflow: hidden;
+}
+
+.nlx-sidebar.is-collapsed {
+  width: 0;
+  border-right: none;
+}
+
+.nlx-sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 14px 10px;
+  gap: 8px;
+}
+
+.nlx-sidebar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.nlx-sidebar-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.nlx-sidebar-brand-text {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #F4F9FC;
+  white-space: nowrap;
+}
+
+.nlx-sidebar-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background-color: transparent;
+  color: #B4C8D4;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.nlx-sidebar-icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+}
+
+.nlx-sidebar-actions {
+  padding: 6px 12px 14px;
+}
+
+.nlx-new-chat-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #2D404F;
+  border-radius: 10px;
+  background-color: #202E3A;
+  color: #F2F7FA;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.nlx-new-chat-btn:hover {
+  background-color: #283A49;
+  border-color: #3D566A;
+}
+
+.nlx-recents-section {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 8px 16px;
+}
+
+.nlx-recents-heading {
+  margin: 0 0 8px;
+  padding: 0 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8BA3B2;
+}
+
+.nlx-recents-empty {
+  margin: 4px 8px;
+  font-size: 0.84rem;
+  color: #8BA3B2;
+}
+
+.nlx-recents-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nlx-recent-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 9px;
+  background-color: transparent;
+  color: #CFE0EA;
+  font-family: inherit;
+  font-size: 0.87rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.nlx-recent-item:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #FFFFFF;
+}
+
+.nlx-recent-item.is-active {
+  background-color: #245B7A;
+  color: #FFFFFF;
+}
+
+.nlx-recent-icon {
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.nlx-recent-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nlx-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nlx-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.72);
+  color: var(--color-heading);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.nlx-menu-btn:hover {
+  background-color: #FFFFFF;
+  border-color: var(--color-primary);
+}
+
+.nlx-mobile-only {
+  display: none;
+}
+
+.nlx-mobile-brand-only {
+  display: none;
+}
+
+.nlx-sidebar-backdrop {
+  display: none;
+}
+
 .nlx-shell {
   min-height: 100dvh;
   width: 100%;
@@ -92,7 +321,7 @@
 
 .nlx-hero {
   width: 100%;
-  max-width: 760px;
+  max-width: 920px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -168,21 +397,22 @@
 
 .nlx-categories {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   margin-bottom: 14px;
 }
 
 .nlx-cat-pill {
-  padding: 8px 14px;
+  padding: 7px 12px;
   border: 1.5px solid var(--color-border);
   border-radius: 999px;
   background-color: rgba(255, 255, 255, 0.72);
   color: var(--color-heading);
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color 180ms ease,
@@ -247,6 +477,7 @@
 /* Conversation thread */
 .nlx-thread {
   width: 100%;
+  max-width: 760px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -341,6 +572,7 @@
 /* Wide rounded chat input */
 .nlx-composer {
   width: 100%;
+  max-width: 760px;
   display: flex;
   align-items: flex-end;
   gap: 10px;
@@ -480,8 +712,52 @@
   color: var(--color-secondary);
 }
 
-/* Tablet */
+
+/* Tablet & Mobile drawer */
+@media (max-width: 1024px) {
+  .nlx-categories {
+    flex-wrap: wrap;
+  }
+}
+
 @media (max-width: 768px) {
+  .nlx-desktop-only {
+    display: none;
+  }
+
+  .nlx-mobile-only {
+    display: inline-flex;
+  }
+
+  .nlx-mobile-brand-only {
+    display: inline-flex;
+  }
+
+  .nlx-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 26, 35, 0.45);
+    z-index: 25;
+  }
+
+  .nlx-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 272px;
+    transform: translateX(-100%);
+  }
+
+  .nlx-sidebar.is-collapsed {
+    width: 272px;
+  }
+
+  .nlx-sidebar.is-mobile-open {
+    transform: translateX(0);
+  }
+
   .nlx-shell {
     padding: 20px 18px 28px;
   }
