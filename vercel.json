@@ -2,6 +2,9 @@
   "functions": {
     "api/chat.js": {
       "includeFiles": "knowledge/**"
+    },
+    "api/alexa.js": {
+      "includeFiles": "knowledge/**"
     }
   },
   "headers": [
