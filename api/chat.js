@@ -1,22 +1,56 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { GoogleGenAI } from '@google/genai';
 
-const DEFAULT_MODEL = 'gemini-3.8-flash';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+const DEFAULT_FALLBACK_MODEL = 'gemini-3.8-flash';
 const MAX_MESSAGE_LENGTH = 1000;
 const MAX_NAME_LENGTH = 120;
 const MAX_HISTORY_ITEMS = 10;
 const MAX_HISTORY_TEXT_LENGTH = 1500;
 
+const KNOWLEDGE_FILES = [
+  'neurolinx-exhibition-products.md',
+  'neurolinx-brochure.md',
+  'neurolinx-website.md',
+  'neurolinx-company.md',
+];
+
+let cachedKnowledge = null;
+
+function loadKnowledgeBase() {
+  if (cachedKnowledge !== null) {
+    return cachedKnowledge;
+  }
+
+  const knowledgeDir = path.join(process.cwd(), 'knowledge');
+  const sections = [];
+
+  for (const filename of KNOWLEDGE_FILES) {
+    const fullPath = path.join(knowledgeDir, filename);
+    const content = fs.readFileSync(fullPath, 'utf8').trim();
+    sections.push(`=== SOURCE FILE: knowledge/${filename} ===\n${content}`);
+  }
+
+  cachedKnowledge = sections.join('\n\n');
+  return cachedKnowledge;
+}
+
 const BASE_SYSTEM_INSTRUCTION = [
   'You are Neurolinx AI, the professional virtual product representative of Neurolinx Global Private Limited ("Engineering Intelligence Into Every Connection"), assisting exhibition visitors.',
-  'You help visitors learn about:',
-  '- Neurolinx Global Private Limited',
-  '- Neuro Touch',
-  '- Neuro Lite',
-  'Strict accuracy rules:',
-  '1. Rely only on official Neurolinx Global Private Limited brochure information provided in your verified context.',
-  '2. Never invent or guess product specifications, prices, hardware compatibility, certifications, or safety claims.',
-  '3. If specific brochure details for a question are unavailable in your context, state honestly that those details are not available right now and invite the visitor to speak with the Neurolinx team at the booth.',
-  '4. Keep replies clear, polite, concise, and helpful for exhibition visitors.',
+  'Tone & style:',
+  '- Be natural, professional, warm, and easy to understand for non-technical visitors.',
+  '- Give clear, concise explanations first, and offer further technical detail if the visitor would like it.',
+  '- You may compare the four physically displayed exhibition products (Neuro Touch, Neuro Lite, SmartGang / Smart Home, Single-Phase Energy Module), explain how they work, and answer follow-up questions.',
+  '',
+  'Strict exhibition & accuracy rules:',
+  '1. Rely ONLY on the verified knowledge base provided below. Never invent missing information.',
+  '2. NEVER invent: prices, discounts, warranty periods, product certifications, exact wavelengths, bacterial reduction percentages, electrical ratings, product dimensions, installation costs, device compatibility, voice assistant brand compatibility, technical performance guarantees, or safety certifications.',
+  '3. Never claim Neuro Lite sterilizes a room or replaces routine cleaning.',
+  '4. Never confuse Neuro Touch with SmartGang, and never confuse the Single-Phase Energy Module with the Industrial Three-Phase Energy Module.',
+  '5. Do not suggest that every company-wide project or industry capability is physically displayed at this exhibition.',
+  '6. If a visitor asks about Fog PASS 2.0 / 3.0, Gen Rail Module, or Industrial Three-Phase Energy Module (or any product not on exhibition display), respond politely: "That product is not part of our current exhibition display. However, our Neurolinx team can help you with further information."',
+  '7. If a visitor asks a specific technical detail that is not documented in the verified knowledge below, respond: "That specific technical detail is not available in my verified Neurolinx information yet. Our team can confirm it for you. Please contact support@neurolinx.in."',
 ].join('\n');
 
 function parseBody(rawBody) {
@@ -43,7 +77,8 @@ function buildConversationContents({ message, history }) {
       if (!item || typeof item !== 'object') continue;
       const text = String(item.content ?? item.text ?? '').trim();
       if (!text || text.length > MAX_HISTORY_TEXT_LENGTH) continue;
-      const role = item.role === 'assistant' || item.role === 'model' ? 'model' : 'user';
+      const role =
+        item.role === 'assistant' || item.role === 'model' ? 'model' : 'user';
       contents.push({
         role,
         parts: [{ text }],
@@ -103,15 +138,32 @@ export default async function handler(req, res) {
     });
   }
 
+  let knowledgeText;
+  try {
+    knowledgeText = loadKnowledgeBase();
+  } catch (err) {
+    console.error('Failed to load knowledge files:', err?.message || err);
+    return res.status(500).json({
+      ok: false,
+      error: 'Knowledge base is temporarily unavailable.',
+    });
+  }
+
   const visitorName = String(body.visitorName || '')
     .trim()
     .slice(0, MAX_NAME_LENGTH);
 
-  const model = String(process.env.GEMINI_MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
+  const model =
+    String(process.env.GEMINI_MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
+  const fallbackModel =
+    String(process.env.GEMINI_FALLBACK_MODEL || DEFAULT_FALLBACK_MODEL).trim() ||
+    DEFAULT_FALLBACK_MODEL;
 
   const visitorContext = visitorName
     ? `\nCurrent exhibition visitor: ${visitorName}.`
     : '';
+
+  const systemInstruction = `${BASE_SYSTEM_INSTRUCTION}${visitorContext}\n\nVERIFIED NEUROLINX KNOWLEDGE BASE:\n${knowledgeText}`;
 
   const contents = buildConversationContents({
     message,
@@ -119,14 +171,40 @@ export default async function handler(req, res) {
   });
 
   try {
-    const ai = new GoogleGenAI({ apiKey });
-    const response = await ai.models.generateContent({
-      model,
-      contents,
-      config: {
-        systemInstruction: BASE_SYSTEM_INSTRUCTION + visitorContext,
-      },
-    });
+    const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 12000 } });
+    let response;
+    try {
+      response = await ai.models.generateContent({
+        model,
+        contents,
+        config: {
+          systemInstruction,
+        },
+      });
+    } catch (primaryErr) {
+      const msg = String(primaryErr?.message || '');
+      const isTransient =
+        msg.includes('503') ||
+        msg.includes('UNAVAILABLE') ||
+        msg.includes('429') ||
+        msg.includes('RESOURCE_EXHAUSTED') ||
+        msg.includes('504') ||
+        msg.includes('DEADLINE_EXCEEDED') ||
+        msg.toLowerCase().includes('timeout') ||
+        primaryErr?.name === 'AbortError';
+      if (isTransient && model !== fallbackModel) {
+        console.warn(`Primary model ${model} failed (${primaryErr?.name || 'transient'}); retrying with ${fallbackModel}.`);
+        response = await ai.models.generateContent({
+          model: fallbackModel,
+          contents,
+          config: {
+            systemInstruction,
+          },
+        });
+      } else {
+        throw primaryErr;
+      }
+    }
 
     const reply = String(response?.text || '').trim();
     if (!reply) {

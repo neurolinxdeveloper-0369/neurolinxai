@@ -2,6 +2,8 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import {
   AlertCircle,
   ArrowUp,
+  ChevronDown,
+  ChevronUp,
   Loader2,
   LogOut,
   Mic,
@@ -9,26 +11,9 @@ import {
 } from 'lucide-react';
 import { loadVisitorSession } from '../utils/visitorSession.js';
 import { sendChatMessage } from '../utils/chatApi.js';
+import { EXHIBITION_CATEGORIES } from '../data/exhibitionQuestions.js';
 
 const DEFAULT_VISITOR_NAME = 'Aakash';
-
-const SUGGESTED_QUESTIONS = [
-  {
-    id: 'about',
-    title: 'About Neurolinx',
-    question: 'Tell me about Neurolinx',
-  },
-  {
-    id: 'neuro-touch',
-    title: 'Neuro Touch',
-    question: 'Explore Neuro Touch',
-  },
-  {
-    id: 'neuro-lite',
-    title: 'Neuro Lite',
-    question: 'Discover Neuro Lite',
-  },
-];
 
 export function resolveVisitorName(propName) {
   if (propName && propName.trim()) {
@@ -51,18 +36,13 @@ export function resolveVisitorName(propName) {
   return DEFAULT_VISITOR_NAME;
 }
 
-export function resolveRegistrationId(propId) {
-  if (propId && propId.trim()) {
-    return propId.trim();
-  }
-  const session = loadVisitorSession();
-  return session?.registrationId || '';
-}
-
-export default function HomeScreen({ visitorName, registrationId, onExit }) {
+export default function HomeScreen({ visitorName, onExit }) {
   const displayName = resolveVisitorName(visitorName);
-  const activeRegistrationId = resolveRegistrationId(registrationId);
 
+  const [activeCategoryId, setActiveCategoryId] = useState(
+    EXHIBITION_CATEGORIES[0].id
+  );
+  const [showSuggestions, setShowSuggestions] = useState(true);
   const [query, setQuery] = useState('');
   const [messages, setMessages] = useState([]);
   const [isResponding, setIsResponding] = useState(false);
@@ -72,6 +52,10 @@ export default function HomeScreen({ visitorName, registrationId, onExit }) {
   const isRespondingRef = useRef(false);
   const textareaRef = useRef(null);
   const threadEndRef = useRef(null);
+
+  const activeCategory =
+    EXHIBITION_CATEGORIES.find((cat) => cat.id === activeCategoryId) ||
+    EXHIBITION_CATEGORIES[0];
 
   useEffect(() => {
     const el = textareaRef.current;
@@ -96,6 +80,7 @@ export default function HomeScreen({ visitorName, registrationId, onExit }) {
       setChatError('');
       setVoiceNotice(false);
       setQuery('');
+      setShowSuggestions(false);
 
       const userMessage = {
         id: `user-${Date.now()}`,
@@ -135,7 +120,7 @@ export default function HomeScreen({ visitorName, registrationId, onExit }) {
         setIsResponding(false);
       }
     },
-    [activeRegistrationId, displayName, isResponding, messages]
+    [displayName, isResponding, messages]
   );
 
   const trimmedQuery = query.trim();
@@ -189,37 +174,76 @@ export default function HomeScreen({ visitorName, registrationId, onExit }) {
             <h1 id="welcome-heading" className="nlx-heading">
               Welcome to Neurolinx AI, {displayName}!
             </h1>
-            <p className="nlx-tagline">
-              Engineering Intelligence Into Every Connection
-            </p>
-            <p className="nlx-intro">
-              Hello! I&apos;m your Neurolinx AI assistant. I&apos;m here to help
-              you discover our technology, explore our products and answer your
-              questions.
-            </p>
             <p className="nlx-subheading">
-              What would you like to discover today?
+              What would you like to explore today?
             </p>
           </div>
 
-          <div
-            className="nlx-suggestions"
-            role="group"
-            aria-label="Suggested questions"
-          >
-            {SUGGESTED_QUESTIONS.map((item) => (
+          {messages.length > 0 && (
+            <div className="nlx-toggle-row">
               <button
-                key={item.id}
                 type="button"
-                className="nlx-chip"
-                onClick={() => submitMessage(item.question)}
-                disabled={isResponding}
+                className="nlx-toggle-btn"
+                onClick={() => setShowSuggestions((prev) => !prev)}
+                aria-expanded={showSuggestions}
               >
-                <span className="nlx-chip-title">{item.title}</span>
-                <span className="nlx-chip-question">{item.question}</span>
+                <span>
+                  {showSuggestions
+                    ? 'Hide suggested questions'
+                    : 'Suggested questions'}
+                </span>
+                {showSuggestions ? (
+                  <ChevronUp size={16} aria-hidden="true" />
+                ) : (
+                  <ChevronDown size={16} aria-hidden="true" />
+                )}
               </button>
-            ))}
-          </div>
+            </div>
+          )}
+
+          {showSuggestions && (
+            <div className="nlx-explore-panel">
+              <div
+                className="nlx-categories"
+                role="tablist"
+                aria-label="Exhibition categories"
+              >
+                {EXHIBITION_CATEGORIES.map((category) => {
+                  const isActive = category.id === activeCategory.id;
+                  return (
+                    <button
+                      key={category.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`nlx-cat-pill${isActive ? ' is-active' : ''}`}
+                      onClick={() => setActiveCategoryId(category.id)}
+                    >
+                      {category.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                className="nlx-question-chips"
+                role="tabpanel"
+                aria-label={activeCategory.label}
+              >
+                {activeCategory.questions.map((question) => (
+                  <button
+                    key={question}
+                    type="button"
+                    className="nlx-q-chip"
+                    onClick={() => submitMessage(question)}
+                    disabled={isResponding}
+                  >
+                    {question}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {(messages.length > 0 || isResponding || chatError) && (
             <div

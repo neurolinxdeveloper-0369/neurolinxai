@@ -1,0 +1,75 @@
+export const EXHIBITION_CATEGORIES = [
+  {
+    id: 'about-neurolinx',
+    label: 'About Neurolinx',
+    questions: [
+      'What is Neurolinx?',
+      'What does Neurolinx specialize in?',
+      'Which industries does Neurolinx serve?',
+      'What is the purpose of Neurolinx?',
+      'What engineering solutions does Neurolinx offer?',
+      'How can I contact Neurolinx?',
+    ],
+  },
+  {
+    id: 'neuro-touch',
+    label: 'Neuro Touch',
+    questions: [
+      'What is Neuro Touch?',
+      'What touch panel layouts are available?',
+      'Can I customize the touch panel?',
+      'Can I retrofit Neuro Touch into my existing switchboard?',
+      'Can I control lights using a mobile app?',
+      'How does Movie Night mode work?',
+      'Can Neuro Touch control motorised curtains?',
+      'Can I schedule lighting scenes?',
+      'Does Neuro Touch support voice control?',
+      'Can I monitor electricity consumption?',
+    ],
+  },
+  {
+    id: 'neuro-lite',
+    label: 'Neuro Lite',
+    questions: [
+      'What is Neuro Lite?',
+      'What is Raypure non-UV light?',
+      'How does Neuro Lite target bacteria?',
+      'Does Neuro Lite use UV light?',
+      'Can Neuro Lite operate while people are in the room?',
+      'Does it replace normal cleaning?',
+      'What affects its coverage?',
+    ],
+  },
+  {
+    id: 'smartgang',
+    label: 'SmartGang / Smart Home',
+    questions: [
+      'What is SmartGang?',
+      'What is the eight-switch panel?',
+      'What is the Curtain Module?',
+      'How does smart-home control work?',
+      'What smart-home solutions does Neurolinx offer?',
+    ],
+  },
+  {
+    id: 'energy-module',
+    label: 'Single-Phase Energy Module',
+    questions: [
+      'What is the Single-Phase Energy Module?',
+      'Can I see live energy readings?',
+      'Can I track electricity consumption?',
+      'Can I view usage reports?',
+      'How does energy monitoring help users?',
+    ],
+  },
+  {
+    id: 'project-enquiries',
+    label: 'Project Enquiries',
+    questions: [
+      'Can Neurolinx customize a solution for my home?',
+      'Can Neurolinx develop a custom electronic product?',
+      'What information is required for a project enquiry?',
+      'How can I contact the engineering team?',
+    ],
+  },
+];

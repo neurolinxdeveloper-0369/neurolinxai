@@ -123,87 +123,125 @@
   color: var(--color-heading);
 }
 
-.nlx-tagline {
-  margin: 10px 0 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--color-primary);
-}
-
-.nlx-intro {
-  margin: 14px auto 0;
-  max-width: 600px;
-  font-size: 0.98rem;
-  line-height: 1.55;
+.nlx-subheading {
+  margin: 12px 0 22px;
+  font-size: clamp(1.02rem, 2vw, 1.18rem);
+  font-weight: 400;
+  line-height: 1.45;
   color: var(--color-secondary);
 }
 
-.nlx-subheading {
-  margin: 22px 0 22px;
-  font-size: clamp(1.05rem, 2vw, 1.2rem);
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--color-heading);
+/* Return to suggested questions toggle */
+.nlx-toggle-row {
+  margin-bottom: 12px;
 }
 
-/* Suggestion chips */
-.nlx-suggestions {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 22px;
-  animation: nlx-fade-up 380ms ease-out both;
-}
-
-.nlx-chip {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 4px;
-  padding: 13px 16px;
+.nlx-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
   background-color: #FFFFFF;
-  border: 1.5px solid var(--color-border);
-  border-radius: 18px;
-  cursor: pointer;
+  color: var(--color-primary);
   font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
   transition:
     border-color 180ms ease,
-    box-shadow 180ms ease,
-    transform 160ms ease;
+    background-color 180ms ease;
 }
 
-.nlx-chip:hover:not(:disabled) {
+.nlx-toggle-btn:hover {
   border-color: var(--color-primary);
-  box-shadow: 0 6px 18px rgba(36, 91, 122, 0.1);
-  transform: translateY(-2px);
+  background-color: #F4F9FB;
 }
 
-.nlx-chip:focus-visible {
+/* Category pills & suggested question chips */
+.nlx-explore-panel {
+  width: 100%;
+  margin-bottom: 20px;
+  animation: nlx-fade-up 340ms ease-out both;
+}
+
+.nlx-categories {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.nlx-cat-pill {
+  padding: 8px 14px;
+  border: 1.5px solid var(--color-border);
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.72);
+  color: var(--color-heading);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 150ms ease;
+}
+
+.nlx-cat-pill:hover {
+  border-color: var(--color-primary);
+  background-color: #FFFFFF;
+}
+
+.nlx-cat-pill.is-active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.nlx-cat-pill:focus-visible,
+.nlx-q-chip:focus-visible,
+.nlx-toggle-btn:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
-.nlx-chip:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
+.nlx-question-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
 
-.nlx-chip-title {
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--color-primary);
-}
-
-.nlx-chip-question {
-  font-size: 0.92rem;
+.nlx-q-chip {
+  padding: 9px 15px;
+  border: 1.5px solid var(--color-border);
+  border-radius: 18px;
+  background-color: #FFFFFF;
+  color: var(--color-heading);
+  font-family: inherit;
+  font-size: 0.88rem;
   font-weight: 500;
   line-height: 1.35;
-  color: var(--color-heading);
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 150ms ease;
+}
+
+.nlx-q-chip:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  box-shadow: 0 4px 14px rgba(36, 91, 122, 0.1);
+  transform: translateY(-1px);
+}
+
+.nlx-q-chip:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 /* Conversation thread */
@@ -453,12 +491,7 @@
   }
 
   .nlx-subheading {
-    margin: 18px 0 18px;
-  }
-
-  .nlx-suggestions {
-    grid-template-columns: 1fr;
-    gap: 10px;
+    margin: 10px 0 18px;
   }
 
   .nlx-composer {
